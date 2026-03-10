@@ -279,7 +279,7 @@ func __on_dialogue_canceled() -> void:
 
 Typical signal emission order:
 
-```
+```text
 1. dialogue_started (first advance() call only)
 2. entry_visited (for each entry)
 3. dialogue_continued (for text entries only)
@@ -290,7 +290,7 @@ Typical signal emission order:
 
 If an error occurs:
 
-```
+```text
 1. dialogue_started
 2. entry_visited / dialogue_continued
 3. ... error occurs ...
