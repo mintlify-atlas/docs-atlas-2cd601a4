@@ -1,97 +1,117 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Dialogue Engine"
+description: "A powerful yet minimalistic dialogue engine for the Godot Game Engine"
 ---
 
-## Setting up
+<img
+  className="block"
+  src="https://media.brand.dev/288cc7c4-5cef-4376-950b-bdf0083eedae.png"
+  alt="Dialogue Engine"
+  style={{ width: '128px', height: '128px' }}
+/>
 
-Get your documentation site up and running in minutes.
+## Welcome to Dialogue Engine
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+Dialogue Engine is a powerful yet minimalistic dialogue system for Godot 4.2.1+, designed for creating rich branching narratives with player choices, conditions, dynamic text formatting, and metadata support.
 
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
+<CardGroup cols={2}>
   <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
+    title="Quickstart"
+    icon="rocket"
+    href="/quickstart"
   >
-    Edit your docs locally and preview them in real time.
+    Get started with your first dialogue in minutes
   </Card>
   <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
+    title="Installation"
+    icon="download"
+    href="/installation"
   >
-    Customize the design and colors of your site to match your brand.
-  </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+    Add Dialogue Engine to your Godot project
   </Card>
   <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
-  </Card>
-</Columns>
-
-## Create beautiful pages
-
-Everything you need to create world-class documentation.
-
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
+    title="API Reference"
     icon="code"
-    href="/essentials/code"
+    href="/api/dialogue-engine"
   >
-    Add sample code to demonstrate how to use your product.
+    Explore the complete API documentation
   </Card>
   <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
+    title="Examples"
+    icon="book-open"
+    href="/examples/basic-usage"
   >
-    Display images and other media.
+    Browse practical code examples
+  </Card>
+</CardGroup>
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Branching Dialogues" icon="tree">
+    Create complex dialogue trees with multiple choices, conditions, and branching paths using branch IDs
+  </Card>
+  <Card title="Conditional Logic" icon="code-branch">
+    Support for conditional branching with user-defined callables for dynamic decision-making
+  </Card>
+  <Card title="Player Choices" icon="hand-pointer">
+    Add player choice options, each linked to specific dialogue entries via goto IDs
+  </Card>
+  <Card title="Dynamic Text" icon="wand-magic-sparkles">
+    Dynamic text formatting using callables, arrays, and dictionaries for personalized dialogue
+  </Card>
+  <Card title="Named Entries" icon="tag">
+    Named entries for easy reference and lookup within the dialogue tree
+  </Card>
+  <Card title="Metadata Support" icon="database">
+    Attach custom data like actor names, emotions, and animations to dialogue entries
+  </Card>
+  <Card title="Signal System" icon="bolt">
+    Comprehensive signal system for dialogue events (started, continued, finished, canceled)
+  </Card>
+  <Card title="Debugger Integration" icon="bug">
+    Automated dialogue graphing and debugging integration with Godot's debugger
+  </Card>
+</CardGroup>
+
+## Quick Example
+
+```gdscript
+var dialogue_engine : DialogueEngine = DialogueEngine.new()
+dialogue_engine.add_text_entry("Hello")
+
+var print_dialogue : Callable = func (dialogue_entry : DialogueEntry) -> void:
+    print(dialogue_entry.get_text())
+
+dialogue_engine.dialogue_continued.connect(print_dialogue)
+
+dialogue_engine.advance() # prints "Hello"
+dialogue_engine.advance() # Nothing prints -- the dialogue finished.
+dialogue_engine.advance() # prints "Hello" again -- the dialogue restarted
+```
+
+## Learn More
+
+<CardGroup cols={3}>
+  <Card
+    title="Core Concepts"
+    icon="lightbulb"
+    href="/concepts/dialogue-trees"
+  >
+    Understand dialogue trees and branching
   </Card>
   <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
+    title="Guides"
+    icon="book"
+    href="/guides/simple-dialogue"
   >
-    Write once and reuse across your docs.
+    Step-by-step tutorials and guides
   </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+  <Card
+    title="GitHub Repository"
+    icon="github"
+    href="https://github.com/Rubonnek/dialogue-engine"
+  >
+    View source code and contribute
+  </Card>
+</CardGroup>

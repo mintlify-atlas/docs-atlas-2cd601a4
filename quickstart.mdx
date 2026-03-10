@@ -1,80 +1,386 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Create your first dialogue with Dialogue Engine in minutes
 ---
 
-## Get started in three steps
+## Your First Dialogue
 
-Get your documentation site running locally and make your first customization.
-
-### Step 1: Set up your local environment
-
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+In this quickstart guide, you'll create a simple dialogue system from scratch. We'll start with a basic conversation, then add player choices to make it interactive.
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+This guide assumes you've already [installed Dialogue Engine](/installation) in your Godot project.
 </Note>
+
+## Creating a Simple Dialogue
+
+<Steps>
+  <Step title="Create a New Scene">
+    In Godot, create a new scene with a `Node` as the root. Save it as `my_dialogue.tscn`.
+    
+    Add a `RichTextLabel` node as a child to display the dialogue text.
+    
+    Your scene tree should look like:
+    ```
+    Node (my_dialogue)
+    └── RichTextLabel
+    ```
+  </Step>
+
+  <Step title="Create the Dialogue Script">
+    Create a new GDScript that extends `DialogueEngine`. This script will define your dialogue tree.
+    
+    Create `my_dialogue_data.gd`:
+    
+    ```gdscript
+    extends DialogueEngine
+    
+    func _setup() -> void:
+        add_text_entry("Hey...")
+        add_text_entry("Have you seen the code for this sample?")
+        add_text_entry("It's beautiful!")
+        add_text_entry("You won't believe it!")
+        add_text_entry("Press <Enter> to continue.")
+    ```
+    
+    <Note>
+    The `_setup()` function is called automatically when the DialogueEngine is initialized. This is where you build your dialogue tree.
+    </Note>
+  </Step>
+
+  <Step title="Create the Display Script">
+    Now create a script for your scene that will display the dialogue.
+    
+    Attach this script to the root `Node`:
+    
+    ```gdscript
+    extends Node
+    
+    @onready var text_label : RichTextLabel = $RichTextLabel
+    var dialogue_engine : DialogueEngine
+    
+    func _ready() -> void:
+        # Create the dialogue engine instance
+        dialogue_engine = preload("res://my_dialogue_data.gd").new()
+        
+        # Connect to the dialogue_continued signal
+        dialogue_engine.dialogue_continued.connect(_on_dialogue_continued)
+        
+        # Connect to the dialogue_finished signal
+        dialogue_engine.dialogue_finished.connect(_on_dialogue_finished)
+        
+        # Start the dialogue
+        dialogue_engine.advance()
+    
+    func _on_dialogue_continued(entry: DialogueEntry) -> void:
+        # Display the dialogue text
+        text_label.text = entry.get_text()
+    
+    func _on_dialogue_finished() -> void:
+        # Handle dialogue completion
+        text_label.text = "[center]Dialogue finished![/center]"
+    
+    func _unhandled_input(event: InputEvent) -> void:
+        # Advance dialogue on Enter or Space
+        if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_select"):
+            dialogue_engine.advance()
+    ```
+  </Step>
+
+  <Step title="Run Your Scene">
+    Run the scene (`F6`). You should see the first line of dialogue appear. Press `Enter` or `Space` to advance through the conversation.
+    
+    Congratulations! You've created your first dialogue with Dialogue Engine!
+  </Step>
+</Steps>
+
+## Understanding the Code
+
+Let's break down what's happening:
+
+### The Dialogue Data Script
+
+```gdscript
+extends DialogueEngine
+
+func _setup() -> void:
+    add_text_entry("Hey...")
+    add_text_entry("Have you seen the code for this sample?")
+```
+
+- **`extends DialogueEngine`**: Your dialogue data extends the DialogueEngine class
+- **`_setup()`**: This pseudo-virtual function is called automatically during initialization
+- **`add_text_entry(text)`**: Adds a new text entry to the dialogue tree
+
+### The Display Script
+
+```gdscript
+dialogue_engine.dialogue_continued.connect(_on_dialogue_continued)
+```
+
+- **`dialogue_continued`**: Signal emitted when the dialogue advances to a text entry
+- The signal passes a `DialogueEntry` object containing the current entry data
+
+```gdscript
+dialogue_engine.advance()
+```
+
+- **`advance()`**: Moves to the next entry in the dialogue tree
+- Call this whenever the player should see the next line
+
+## Adding Player Choices
+
+Now let's make the dialogue interactive with player choices!
+
+<Steps>
+  <Step title="Update the Dialogue Data">
+    Modify `my_dialogue_data.gd` to include player choices:
+    
+    ```gdscript
+    extends DialogueEngine
+    
+    enum {
+        DEFAULT_BRANCH = 0,
+        SLEEP_BRANCH = 1,
+        WORK_BRANCH = 2,
+    }
+    
+    func _setup() -> void:
+        var entry: DialogueEntry = add_text_entry("The storm rages outside. I should...")
+        
+        # Add player options
+        var option_sleep: int = entry.add_option("Go back to sleep.")
+        var option_work: int = entry.add_option("Get back to work.")
+        
+        # Create responses for each choice
+        var sleep_response: DialogueEntry = add_text_entry(
+            "That's right, sleep is for the strong!", 
+            SLEEP_BRANCH
+        )
+        var work_response: DialogueEntry = add_text_entry(
+            "That's right, let's get back to work!", 
+            WORK_BRANCH
+        )
+        
+        # Link options to their responses
+        entry.set_option_goto_id(option_sleep, sleep_response.get_id())
+        entry.set_option_goto_id(option_work, work_response.get_id())
+        
+        # Merge branches back together
+        var continue_entry: DialogueEntry = add_text_entry("Some time passes...")
+        sleep_response.set_goto_id(continue_entry.get_id())
+        work_response.set_goto_id(continue_entry.get_id())
+        
+        add_text_entry("The end.")
+    ```
+  </Step>
+
+  <Step title="Update the Display Script">
+    Add UI elements to display options. Update your scene to include buttons:
+    
+    ```
+    Node (my_dialogue)
+    ├── RichTextLabel
+    └── VBoxContainer (OptionsContainer)
+    ```
+    
+    Update the script:
+    
+    ```gdscript
+    extends Node
+    
+    @onready var text_label : RichTextLabel = $RichTextLabel
+    @onready var options_container : VBoxContainer = $OptionsContainer
+    var dialogue_engine : DialogueEngine
+    var current_entry : DialogueEntry
+    
+    func _ready() -> void:
+        dialogue_engine = preload("res://my_dialogue_data.gd").new()
+        dialogue_engine.dialogue_continued.connect(_on_dialogue_continued)
+        dialogue_engine.dialogue_finished.connect(_on_dialogue_finished)
+        dialogue_engine.advance()
+    
+    func _on_dialogue_continued(entry: DialogueEntry) -> void:
+        current_entry = entry
+        text_label.text = entry.get_text()
+        
+        # Clear previous options
+        _clear_options()
+        
+        # Show options if any
+        if entry.has_options():
+            _display_options(entry)
+    
+    func _display_options(entry: DialogueEntry) -> void:
+        for option_id in entry.get_option_count():
+            var button := Button.new()
+            button.text = entry.get_option_text(option_id)
+            button.pressed.connect(_on_option_selected.bind(option_id))
+            options_container.add_child(button)
+    
+    func _clear_options() -> void:
+        for child in options_container.get_children():
+            child.queue_free()
+    
+    func _on_option_selected(option_id: int) -> void:
+        # Set the chosen option
+        current_entry.choose_option(option_id)
+        # Clear options and advance
+        _clear_options()
+        dialogue_engine.advance()
+    
+    func _on_dialogue_finished() -> void:
+        text_label.text = "[center]Dialogue finished![/center]"
+        _clear_options()
+    
+    func _unhandled_input(event: InputEvent) -> void:
+        # Only allow advancing if there are no options
+        if current_entry and not current_entry.has_options():
+            if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_select"):
+                dialogue_engine.advance()
+    ```
+  </Step>
+
+  <Step title="Test Interactive Dialogue">
+    Run the scene again. This time you'll see player choices appear as buttons. Click one to see the dialogue branch based on your choice!
+  </Step>
+</Steps>
+
+## Understanding Branching
+
+### Branch IDs
+
+```gdscript
+enum {
+    DEFAULT_BRANCH = 0,
+    SLEEP_BRANCH = 1,
+    WORK_BRANCH = 2,
+}
+```
+
+Branch IDs let you organize dialogue into separate paths. The default branch is `0`.
+
+### Adding Options
+
+```gdscript
+var option_sleep: int = entry.add_option("Go back to sleep.")
+```
+
+Returns an option ID that you use to link the option to a specific entry.
+
+### Linking Options to Entries
+
+```gdscript
+entry.set_option_goto_id(option_sleep, sleep_response.get_id())
+```
+
+Connects the option to the entry that should be displayed when the player selects it.
+
+### Choosing Options
+
+```gdscript
+current_entry.choose_option(option_id)
+dialogue_engine.advance()
+```
+
+First set which option was chosen, then call `advance()` to process it.
+
+## Key Signals Reference
+
+<CodeGroup>
+```gdscript dialogue_started
+# Emitted when the first entry is read
+dialogue_engine.dialogue_started.connect(_on_dialogue_started)
+
+func _on_dialogue_started() -> void:
+    print("Dialogue has started!")
+```
+
+```gdscript dialogue_continued
+# Emitted when a text entry is reached
+dialogue_engine.dialogue_continued.connect(_on_dialogue_continued)
+
+func _on_dialogue_continued(entry: DialogueEntry) -> void:
+    print("Current text: ", entry.get_text())
+```
+
+```gdscript entry_visited
+# Emitted for all visited entries (text and conditional)
+dialogue_engine.entry_visited.connect(_on_entry_visited)
+
+func _on_entry_visited(entry: DialogueEntry) -> void:
+    print("Visited entry ID: ", entry.get_id())
+```
+
+```gdscript dialogue_finished
+# Emitted when the dialogue completes
+dialogue_engine.dialogue_finished.connect(_on_dialogue_finished)
+
+func _on_dialogue_finished() -> void:
+    print("Dialogue complete!")
+```
+
+```gdscript dialogue_canceled
+# Emitted when dialogue is canceled (invalid goto, reset, etc.)
+dialogue_engine.dialogue_canceled.connect(_on_dialogue_canceled)
+
+func _on_dialogue_canceled() -> void:
+    print("Dialogue was canceled")
+```
+</CodeGroup>
+
+## Rich Text Support
+
+Dialogue Engine supports Godot's BBCode for rich text formatting:
+
+```gdscript
+add_text_entry("[i]Have [b]you[/b] seen this?[/i]")
+add_text_entry("[rainbow]It's beautiful![/rainbow]")
+add_text_entry("[shake rate=20.0]You won't believe it![/shake]")
+add_text_entry("[wave]Text with wave effect[/wave]")
+```
+
+<Note>
+Make sure your `RichTextLabel` has BBCode parsing enabled (`bbcode_enabled = true`).
+</Note>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Organize with Branches" icon="code-branch">
+    Use branch IDs to separate different conversation paths and keep your dialogue organized.
+  </Card>
+  
+  <Card title="Use Named Entries" icon="tag">
+    Give important entries names with `set_name()` for easy reference and jumping.
+  </Card>
+  
+  <Card title="Signal-Driven UI" icon="signal">
+    Connect to all relevant signals to create responsive, event-driven dialogue UI.
+  </Card>
+  
+  <Card title="Validate Options" icon="check">
+    Always ensure options have valid goto IDs before allowing player selection.
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+Now that you've created your first dialogue, explore more advanced features:
+
+<CardGroup cols={2}>
+  <Card title="API Reference" icon="book" href="/api/dialogue-engine">
+    Explore the complete DialogueEngine API documentation
+  </Card>
+  
+  <Card title="Advanced Features" icon="wand-magic-sparkles" href="/guides/branching-dialogue">
+    Learn about conditional branching, metadata, and dynamic text
+  </Card>
+  
+  <Card title="Examples" icon="flask" href="/examples/basic-usage">
+    Browse complete examples and common patterns
+  </Card>
+  
+  <Card title="GitHub Demos" icon="github" href="https://github.com/Rubonnek/dialogue-engine/tree/master/demos">
+    Check out the official demo scenes in the repository
+  </Card>
+</CardGroup>

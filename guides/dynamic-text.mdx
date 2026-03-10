@@ -1,0 +1,355 @@
+---
+title: Dynamic Text
+description: Insert variables and dynamic content into your dialogue
+---
+
+Dynamic text lets you insert variables, game state, and computed values into your dialogue, making conversations feel personalized and responsive to the player's actions.
+
+## Overview
+
+The Dialogue Engine supports two ways to format dynamic text:
+
+- **Format Operator** (`%`): GDScript's built-in string formatting
+- **Format Function** (`String.format()`): Dictionary-based formatting
+
+Both approaches support **Callables** - functions that are evaluated when the dialogue is displayed, ensuring the text always shows current game state.
+
+## Using the Format Operator (`%`)
+
+The format operator is perfect for simple variable substitution:
+
+<Steps>
+
+<Step title="Add an entry with format placeholders">
+
+Use standard format specifiers in your text:
+
+```gdscript
+var entry: DialogueEntry = add_text_entry(
+    "You have %d gold coins and %d health points."
+)
+```
+
+</Step>
+
+<Step title="Set the format data">
+
+Provide an array of values and specify the format operation:
+
+```gdscript
+entry.set_format(
+    [player.gold, player.health],
+    DialogueEntry.FORMAT_OPERATOR
+)
+```
+
+</Step>
+
+<Step title="Get the formatted text">
+
+Use `get_formatted_text()` instead of `get_text()`:
+
+```gdscript
+func __on_dialogue_continued(p_dialogue_entry: DialogueEntry) -> void:
+    var formatted_text: String = p_dialogue_entry.get_formatted_text()
+    display_text(formatted_text)
+    # Output: "You have 150 gold coins and 80 health points."
+```
+
+</Step>
+
+</Steps>
+
+### Format Specifiers
+
+| Specifier | Type | Example |
+|-----------|------|----------|
+| `%d` or `%s` | Integer/String | `"You are level %d"` |
+| `%f` | Float | `"Temperature: %f°C"` |
+| `%.2f` | Float (2 decimals) | `"Price: $%.2f"` |
+| `%%` | Literal % | `"Success rate: %d%%"` |
+
+## Using String.format()
+
+The format function uses dictionaries for named placeholders:
+
+```gdscript
+var entry: DialogueEntry = add_text_entry(
+    "Greetings, {player_name}! You have {quest_count} active quests."
+)
+
+entry.set_format(
+    {
+        "player_name": "Hero",
+        "quest_count": 3
+    },
+    DialogueEntry.FORMAT_FUNCTION
+)
+
+# Result: "Greetings, Hero! You have 3 active quests."
+```
+
+<Tip>
+Use `FORMAT_FUNCTION` when you have many variables or want self-documenting placeholder names.
+</Tip>
+
+## Dynamic Values with Callables
+
+Callables let you compute values **at display time**, not when the dialogue is created:
+
+<CodeGroup>
+
+```gdscript Simple Callable
+func get_player_level() -> int:
+    return player.level
+
+var entry: DialogueEntry = add_text_entry(
+    "You are level %d. Impressive!"
+)
+
+entry.set_format(
+    [Callable(self, "get_player_level")],
+    DialogueEntry.FORMAT_OPERATOR
+)
+```
+
+```gdscript Lambda Function
+var entry: DialogueEntry = add_text_entry(
+    "You have %d/%d health."
+)
+
+entry.set_format(
+    [
+        func() -> int: return player.current_health,
+        func() -> int: return player.max_health
+    ],
+    DialogueEntry.FORMAT_OPERATOR
+)
+```
+
+```gdscript With Dictionary
+var entry: DialogueEntry = add_text_entry(
+    "Welcome, {name}! Current time: {time}"
+)
+
+entry.set_format(
+    {
+        "name": func() -> String: return player.name,
+        "time": func() -> String: return Time.get_time_string_from_system()
+    },
+    DialogueEntry.FORMAT_FUNCTION
+)
+```
+
+</CodeGroup>
+
+<Note>
+Callables are evaluated every time `get_formatted_text()` is called, so the dialogue will always show the current value.
+</Note>
+
+## Nested Data Structures
+
+You can use nested arrays and dictionaries:
+
+```gdscript
+var entry: DialogueEntry = add_text_entry(
+    "Stats - STR: %d, DEX: %d, INT: %d"
+)
+
+entry.set_format(
+    [
+        func() -> int: return player.stats["strength"],
+        func() -> int: return player.stats["dexterity"],
+        func() -> int: return player.stats["intelligence"]
+    ],
+    DialogueEntry.FORMAT_OPERATOR
+)
+```
+
+## Practical Examples
+
+<CodeGroup>
+
+```gdscript Quest Counter
+var quest_entry: DialogueEntry = add_text_entry(
+    "You have completed %d out of %d quests."
+)
+
+quest_entry.set_format(
+    [
+        func() -> int: return quest_manager.get_completed_count(),
+        func() -> int: return quest_manager.get_total_count()
+    ],
+    DialogueEntry.FORMAT_OPERATOR
+)
+```
+
+```gdscript Time-Based Greeting
+var greeting: DialogueEntry = add_text_entry(
+    "Good {time_of_day}, {player_name}!"
+)
+
+greeting.set_format(
+    {
+        "time_of_day": func() -> String:
+            var hour: int = Time.get_time_dict_from_system()["hour"]
+            if hour < 12:
+                return "morning"
+            elif hour < 18:
+                return "afternoon"
+            else:
+                return "evening",
+        "player_name": func() -> String: return player_data.name
+    },
+    DialogueEntry.FORMAT_FUNCTION
+)
+```
+
+```gdscript Inventory Display
+var inventory_entry: DialogueEntry = add_text_entry(
+    "Your inventory: {items}. Weight: {weight}kg / {max_weight}kg"
+)
+
+inventory_entry.set_format(
+    {
+        "items": func() -> String:
+            return ", ".join(inventory.get_item_names()),
+        "weight": func() -> float:
+            return inventory.get_total_weight(),
+        "max_weight": func() -> int:
+            return player.max_carry_weight
+    },
+    DialogueEntry.FORMAT_FUNCTION
+)
+```
+
+```gdscript Relationship Status
+var relationship: DialogueEntry = add_text_entry(
+    "{npc_name}'s opinion of you: {relationship_level}"
+)
+
+relationship.set_format(
+    {
+        "npc_name": npc.display_name,
+        "relationship_level": func() -> String:
+            var points: int = npc.get_relationship_points(player)
+            if points >= 80:
+                return "Friendly"
+            elif points >= 40:
+                return "Neutral"
+            else:
+                return "Hostile"
+    },
+    DialogueEntry.FORMAT_FUNCTION
+)
+```
+
+</CodeGroup>
+
+## DialogueEntry Format Methods
+
+| Method | Description |
+|--------|-------------|
+| `set_format(data: Variant, operation_id: int)` | Sets format data and operation |
+| `get_format() -> Dictionary` | Returns the format dictionary |
+| `get_formatted_text() -> String` | Returns text with formatting applied |
+| `get_evaluated_format() -> Variant` | Returns format data with callables evaluated |
+| `has_format() -> bool` | Returns true if format is set |
+| `remove_format()` | Removes format data |
+
+## Format Operation Constants
+
+| Constant | Value | Description |
+|----------|-------|-------------|
+| `FORMAT_OPERATOR` | 3 | Use `%` operator |
+| `FORMAT_FUNCTION` | 2 | Use `String.format()` |
+| `FORMAT_NONE` | 1 | No formatting (text as-is) |
+
+## Common Patterns
+
+<AccordionGroup>
+
+<Accordion title="Updating values without recreating dialogue">
+Use callables instead of static values:
+
+```gdscript
+# ❌ Bad - value is fixed when dialogue is created
+entry.set_format([player.health], DialogueEntry.FORMAT_OPERATOR)
+
+# ✅ Good - value updates each time text is displayed
+entry.set_format(
+    [func() -> int: return player.health],
+    DialogueEntry.FORMAT_OPERATOR
+)
+```
+</Accordion>
+
+<Accordion title="Combining BBCode with formatting">
+You can use BBCode formatting alongside dynamic text:
+
+```gdscript
+var entry: DialogueEntry = add_text_entry(
+    "[b]{name}[/b]: You have [color=yellow]{gold}[/color] gold."
+)
+
+entry.set_format(
+    {
+        "name": func() -> String: return player.name,
+        "gold": func() -> int: return player.gold
+    },
+    DialogueEntry.FORMAT_FUNCTION
+)
+```
+</Accordion>
+
+<Accordion title="Conditional text within dialogue">
+Use callables to return different strings based on conditions:
+
+```gdscript
+var entry: DialogueEntry = add_text_entry(
+    "The door is {door_state}."
+)
+
+entry.set_format(
+    {
+        "door_state": func() -> String:
+            return "open" if door.is_open else "locked"
+    },
+    DialogueEntry.FORMAT_FUNCTION
+)
+```
+</Accordion>
+
+<Accordion title="Pluralization">
+Handle singular/plural forms dynamically:
+
+```gdscript
+var entry: DialogueEntry = add_text_entry(
+    "You have %d %s remaining."
+)
+
+entry.set_format(
+    [
+        func() -> int: return item_count,
+        func() -> String: return "item" if item_count == 1 else "items"
+    ],
+    DialogueEntry.FORMAT_OPERATOR
+)
+```
+</Accordion>
+
+</AccordionGroup>
+
+## Best Practices
+
+1. **Always use `get_formatted_text()`** when you've set format data
+2. **Use callables for dynamic values** that change during gameplay
+3. **Cache expensive computations** in your callable if needed
+4. **Test edge cases** like zero values, empty strings, and extreme numbers
+5. **Consider localization** - some languages may need different format strings
+
+## Next Steps
+
+- Learn about [save/load](/guides/save-load) to persist dynamic data
+- Check [simple dialogue](/guides/simple-dialogue) for BBCode formatting options
+- See [player choices](/guides/player-choices) to combine dynamic text with branching

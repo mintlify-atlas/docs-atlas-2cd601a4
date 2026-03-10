@@ -1,0 +1,176 @@
+---
+title: Simple Dialogue
+description: Create your first basic dialogue sequence with the Dialogue Engine
+---
+
+This guide will walk you through creating a simple linear dialogue sequence, the foundation of any dialogue system.
+
+## Overview
+
+A simple dialogue consists of a sequence of text entries that play one after another. The Dialogue Engine handles the flow automatically, and you control when to advance to the next entry.
+
+## Creating Your First Dialogue
+
+<Steps>
+
+<Step title="Extend DialogueEngine">
+
+Create a new GDScript file that extends `DialogueEngine`:
+
+```gdscript
+extends DialogueEngine
+
+func _setup() -> void:
+    add_text_entry("Hey...")
+    add_text_entry("[i]Have [i][b]you[/b][/i] seen the code for this sample?[/i]")
+    add_text_entry("[rainbow freq=1.0 sat=0.4 val=0.8]It's beautiful![/rainbow]")
+    add_text_entry("[i][shake rate=20.0 level=5 connected=1]You won't believe it![/shake][/i]")
+    add_text_entry("[code][i]Press <Enter> or <Space> to exit.[/i][/code]")
+```
+
+The `_setup()` function is called automatically when the DialogueEngine is instantiated. This is where you define your dialogue structure.
+
+</Step>
+
+<Step title="Connect to Signals">
+
+Create a UI script that listens to the dialogue events:
+
+```gdscript
+extends VBoxContainer
+
+@export var dialogue_gdscript: GDScript = null
+var dialogue_engine: DialogueEngine = null
+
+func _ready() -> void:
+    dialogue_engine = dialogue_gdscript.new()
+    dialogue_engine.dialogue_started.connect(__on_dialogue_started)
+    dialogue_engine.dialogue_continued.connect(__on_dialogue_continued)
+    dialogue_engine.dialogue_finished.connect(__on_dialogue_finished)
+
+func __on_dialogue_started() -> void:
+    print("Dialogue Started!")
+
+func __on_dialogue_continued(p_dialogue_entry: DialogueEntry) -> void:
+    var label: RichTextLabel = RichTextLabel.new()
+    label.set_use_bbcode(true)
+    label.set_fit_content(true)
+    label.set_text("  > " + p_dialogue_entry.get_text())
+    add_child(label)
+
+func __on_dialogue_finished() -> void:
+    print("Dialogue Finished!")
+```
+
+<Note>
+The `dialogue_continued` signal is emitted every time a text entry is visited. This is where you update your UI to display the dialogue text.
+</Note>
+
+</Step>
+
+<Step title="Advance the Dialogue">
+
+Call `advance()` to move to the next dialogue entry:
+
+```gdscript
+func _input(p_input_event: InputEvent) -> void:
+    if p_input_event.is_action_pressed(&"ui_accept"):
+        dialogue_engine.advance()
+```
+
+Each call to `advance()` will emit the `dialogue_continued` signal with the next entry, or `dialogue_finished` when the dialogue ends.
+
+</Step>
+
+</Steps>
+
+## BBCode Support
+
+Dialogue text supports Godot's RichTextLabel BBCode formatting:
+
+<CodeGroup>
+
+```gdscript Basic Formatting
+add_text_entry("[b]Bold text[/b]")
+add_text_entry("[i]Italic text[/i]")
+add_text_entry("[u]Underlined text[/u]")
+```
+
+```gdscript Colors and Effects
+add_text_entry("[color=red]Red text[/color]")
+add_text_entry("[rainbow freq=1.0 sat=0.4 val=0.8]Rainbow text![/rainbow]")
+add_text_entry("[shake rate=20.0 level=5]Shaking text![/shake]")
+add_text_entry("[wave amp=50.0 freq=5.0]Wavy text![/wave]")
+```
+
+</CodeGroup>
+
+## Key Signals
+
+The DialogueEngine provides three essential signals for simple dialogues:
+
+| Signal | When Emitted | Use Case |
+|--------|--------------|----------|
+| `dialogue_started` | When the first entry is read | Initialize UI, play sounds |
+| `dialogue_continued(DialogueEntry)` | For each text entry visited | Display dialogue text |
+| `dialogue_finished` | When dialogue completes | Clean up, transition scenes |
+
+## Complete Example
+
+Here's a full working example:
+
+<CodeGroup>
+
+```gdscript simple_dialogue.gd
+extends DialogueEngine
+
+func _setup() -> void:
+    add_text_entry("Hey...")
+    add_text_entry("[i]Have [i][b]you[/b][/i] seen the code for this sample?[/i]")
+    add_text_entry("[rainbow freq=1.0 sat=0.4 val=0.8]It's beautiful![/rainbow]")
+    add_text_entry("[i][shake rate=20.0 level=5 connected=1]You won't believe it![/shake][/i]")
+    add_text_entry("[code][i]Press <Enter> or <Space> to exit.[/i][/code]")
+```
+
+```gdscript simple_log.gd
+extends VBoxContainer
+
+@export var dialogue_gdscript: GDScript = null
+var dialogue_engine: DialogueEngine = null
+
+func _ready() -> void:
+    dialogue_engine = dialogue_gdscript.new()
+    dialogue_engine.dialogue_started.connect(__on_dialogue_started)
+    dialogue_engine.dialogue_continued.connect(__on_dialogue_continued)
+    dialogue_engine.dialogue_finished.connect(__on_dialogue_finished)
+
+func _input(p_input_event: InputEvent) -> void:
+    if p_input_event.is_action_pressed(&"ui_accept"):
+        dialogue_engine.advance()
+
+func __on_dialogue_started() -> void:
+    print("Dialogue Started!")
+
+func __on_dialogue_continued(p_dialogue_entry: DialogueEntry) -> void:
+    var label: RichTextLabel = RichTextLabel.new()
+    label.set_use_bbcode(true)
+    label.set_fit_content(true)
+    label.set_text("  > " + p_dialogue_entry.get_text())
+    add_child(label)
+
+func __on_dialogue_finished() -> void:
+    print("Dialogue Finished! Exiting...")
+    get_tree().quit()
+```
+
+</CodeGroup>
+
+<Tip>
+You can call `dialogue_engine.advance()` at any time - the engine will automatically loop back to the beginning when it reaches the end.
+</Tip>
+
+## Next Steps
+
+- Learn about [branching dialogue](/guides/branching-dialogue) to create non-linear conversations
+- Add [player choices](/guides/player-choices) to let players make decisions
+- Use [dynamic text](/guides/dynamic-text) to insert variables into dialogue
