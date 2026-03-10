@@ -1,0 +1,102 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "Dialogue Engine",
+  "projectDescription": "A powerful yet minimalistic dialogue engine for the Godot Game Engine",
+  "theme": "palm",
+  "primaryColor": "#94cb04",
+  "lightColor": "#545454",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/dialogue-trees",
+              "concepts/branching",
+              "concepts/conditions",
+              "concepts/options",
+              "concepts/metadata"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/simple-dialogue",
+              "guides/branching-dialogue",
+              "guides/player-choices",
+              "guides/dynamic-text",
+              "guides/save-load",
+              "guides/debugging"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Classes",
+            "pages": [
+              "api/dialogue-engine",
+              "api/dialogue-entry"
+            ]
+          },
+          {
+            "group": "Signals",
+            "pages": [
+              "api/signals"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/basic-usage",
+              "examples/conditional-branching",
+              "examples/player-options",
+              "examples/metadata-handling",
+              "examples/animations",
+              "examples/timed-options"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Complex dialogue trees with branching paths",
+    "Conditional branching with user-defined callables",
+    "Player choice system with options",
+    "Dynamic text formatting",
+    "Named entries and metadata support",
+    "Comprehensive signal system",
+    "Godot debugger integration",
+    "Save and load functionality"
+  ],
+  "publicApiSurface": [
+    "DialogueEngine.add_text_entry()",
+    "DialogueEngine.add_conditional_entry()",
+    "DialogueEngine.advance()",
+    "DialogueEngine.reset()",
+    "DialogueEngine.get_entry()",
+    "DialogueEntry.set_text()",
+    "DialogueEntry.add_option()",
+    "DialogueEntry.choose_option()",
+    "DialogueEntry.set_condition()",
+    "DialogueEntry.set_metadata()",
+    "dialogue_started signal",
+    "dialogue_continued signal",
+    "dialogue_finished signal",
+    "dialogue_canceled signal"
+  ]
+}
